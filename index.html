@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Strumming Machine</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <h1>🎸 Strumming Machine</h1>
+    <div class="global-controls">
+      <label>Title
+        <input type="text" id="songTitle" placeholder="Song title">
+      </label>
+      <label>BPM
+        <input type="number" id="bpm" min="20" max="300" value="100">
+      </label>
+      <label>Instrument
+        <select id="instrument"></select>
+      </label>
+      <div class="btn-group">
+        <button id="playBtn" class="primary">▶ Play</button>
+        <button id="stopBtn">■ Stop</button>
+      </div>
+      <div class="btn-group">
+        <button id="addTactBtn">+ Tact</button>
+        <button id="addProgressionBtn">+ Progression</button>
+        <button id="managePatternsBtn">Patterns…</button>
+      </div>
+      <div class="btn-group">
+        <button id="exportBtn">Export</button>
+        <button id="importBtn">Import</button>
+        <button id="newSongBtn">New</button>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+    </div>
+  </header>
+
+  <p class="hint">Drag ⠿ to reorder tacts. Click a tact to select it, then Ctrl/Cmd+C / Ctrl/Cmd+V to copy/paste.</p>
+  <main id="tactList" class="tact-list"></main>
+</div>
+
+<div id="patternModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Patterns <span id="patternFamilyLabel" class="pattern-family-label"></span></h2>
+      <button id="closePatternModal" class="icon-btn">✕</button>
+    </div>
+    <p class="hint">Patterns are specific to the current instrument. Switch instrument in the top bar to manage the other set.</p>
+
+    <div class="modal-section">
+      <h3>Create / edit a custom pattern</h3>
+      <div class="pattern-editor-controls">
+        <label>Name <input type="text" id="patternName" placeholder="e.g. My Groove"></label>
+        <label>Steps <input type="number" id="patternStepsCount" min="1" max="16" value="8"></label>
+        <button id="previewPatternBtn">▶ Preview</button>
+        <button id="savePatternBtn" class="primary">Save</button>
+      </div>
+      <p class="hint">Click a step to cycle: D (down) → U (up) → X (mute) → – (rest)</p>
+      <div id="patternGrid" class="pattern-grid"></div>
+    </div>
+
+    <div class="modal-section">
+      <h3>All patterns</h3>
+      <div id="patternListManage" class="pattern-manage-list"></div>
+    </div>
+  </div>
+</div>
+
+<div id="progressionModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Add Chord Progression</h2>
+      <button id="closeProgressionModal" class="icon-btn">✕</button>
+    </div>
+
+    <div class="modal-section">
+      <div class="pattern-editor-controls">
+        <label>Tonart (Key)
+          <select id="progRoot"></select>
+        </label>
+        <label>Mode
+          <select id="progMode">
+            <option value="major">Major</option>
+            <option value="minor">Minor</option>
+          </select>
+        </label>
+        <label>Tonal System
+          <select id="progSystem"></select>
+        </label>
+      </div>
+      <div class="pattern-editor-controls">
+        <label class="grow">Pattern
+          <select id="progPattern"></select>
+        </label>
+      </div>
+      <p class="hint">Uppercase numeral = major chord, lowercase = minor (e.g. I–V–vi–IV).</p>
+      <div id="progPreview" class="prog-preview"></div>
+    </div>
+
+    <div class="modal-actions">
+      <button id="progInsertBtn" class="primary">Add Tacts</button>
+    </div>
+  </div>
+</div>
+
+<div id="linkModal" class="modal hidden">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>Link tact</h2>
+      <button id="closeLinkModal" class="icon-btn">✕</button>
+    </div>
+    <p class="hint">Pick a tact to link with. Both will share the same chord, strings, time signature and pattern.</p>
+    <div id="linkTargetList" class="pattern-manage-list"></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
