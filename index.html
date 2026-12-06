@@ -4,13 +4,34 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Strumming Machine</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%B8%3C/text%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="img/logo.svg">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+<header class="app-bar">
+  <div class="app-bar-inner">
+    <div class="brand">
+      <img src="img/logo.svg" alt="" class="brand-logo">
+      <span class="brand-name">Strumming Machine</span>
+    </div>
+    <div class="btn-group">
+      <div class="project-menu-wrap">
+        <button id="projectMenuBtn" aria-haspopup="menu" aria-expanded="false">Project …</button>
+        <div id="projectMenu" class="dropdown-menu project-menu hidden" role="menu">
+          <button id="newSongBtn" role="menuitem">New</button>
+          <button id="exportBtn" role="menuitem">Export</button>
+          <button id="importBtn" role="menuitem">Import</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" hidden>
+      </div>
+      <button id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>↶ Undo</button>
+      <button id="redoBtn" title="Redo (Ctrl+Shift+Z)" aria-label="Redo" disabled>↷ Redo</button>
+    </div>
+  </div>
+</header>
+
 <div id="app">
-  <header class="topbar">
-    <h1>🎸 Strumming Machine</h1>
+  <section class="topbar">
     <div class="global-controls">
       <label>Title
         <input type="text" id="songTitle" placeholder="Song title">
@@ -18,54 +39,87 @@
       <label>BPM
         <input type="number" id="bpm" min="20" max="300" value="100">
       </label>
+      <label>Time
+        <select id="songMeter" title="Time signature of all tacts"></select>
+      </label>
       <label>Instrument
         <select id="instrument"></select>
       </label>
       <div class="btn-group">
-        <button id="playBtn" class="primary">▶ Play</button>
-        <button id="stopBtn">■ Stop</button>
-      </div>
-      <div class="btn-group">
-        <button id="addTactBtn">+ Tact</button>
-        <button id="addProgressionBtn">+ Progression</button>
-        <button id="managePatternsBtn">Patterns…</button>
-      </div>
-      <div class="btn-group">
-        <button id="exportBtn">Export</button>
-        <button id="importBtn">Import</button>
-        <button id="newSongBtn">New</button>
-        <input type="file" id="importFile" accept="application/json" hidden>
+        <button id="managePatternsBtn"><span class="btn-icon" aria-hidden="true">ⓘ</span> Patterns…</button>
       </div>
     </div>
-  </header>
+  </section>
 
+  <div class="btn-group add-actions">
+    <button id="addTactBtn">Add Tact</button>
+    <button id="addProgressionBtn">Add Progression…</button>
+  </div>
   <p class="hint">Drag ⠿ to reorder tacts. Click a tact to select it, then Ctrl/Cmd+C / Ctrl/Cmd+V to copy/paste.</p>
   <main id="tactList" class="tact-list"></main>
 </div>
 
+<footer class="app-footer">
+  <div class="app-footer-inner">
+    <div class="btn-group">
+      <button id="repeatBtn" class="toggle-btn" title="Loop: off" aria-label="Loop" aria-pressed="false">🔁 Loop</button>
+      <button id="humanBtn" class="toggle-btn" title="Human feel: off" aria-label="Human feel" aria-pressed="false">✋ Human</button>
+      <label class="human-amount" title="How loose the human feel is">
+        <input type="range" id="humanAmount" min="0" max="200" step="5" value="100" aria-label="Human feel amount">
+        <span id="humanAmountValue">100%</span>
+      </label>
+    </div>
+    <div class="btn-group">
+      <button id="playBtn" class="primary">▶ Play</button>
+      <button id="stopBtn">■ Stop</button>
+    </div>
+  </div>
+</footer>
+
 <div id="patternModal" class="modal hidden">
-  <div class="modal-box">
+  <div class="modal-box has-footer pattern-modal-box">
     <div class="modal-header">
       <h2>Patterns <span id="patternFamilyLabel" class="pattern-family-label"></span></h2>
-      <button id="closePatternModal" class="icon-btn">✕</button>
+      <div class="btn-group">
+        <button id="previewFromStartBtn" class="toggle-btn on" title="Pattern change restarts from step 1: on" aria-pressed="true">⏮ From start</button>
+        <button id="previewLoopBtn" class="toggle-btn" title="Loop the preview: off" aria-pressed="false">🔁 Loop</button>
+        <button id="previewPatternBtn" title="Play the pattern in the editor">▶ Preview</button>
+        <button id="closePatternModal" class="icon-btn">✕</button>
+      </div>
     </div>
+    <div class="modal-body">
     <p class="hint">Patterns are specific to the current instrument. Switch instrument in the top bar to manage the other set.</p>
 
     <div class="modal-section">
       <h3>Create / edit a custom pattern</h3>
       <div class="pattern-editor-controls">
-        <label>Name <input type="text" id="patternName" placeholder="e.g. My Groove"></label>
+        <div class="name-field">
+          <label>Name <input type="text" id="patternName" placeholder="e.g. My Groove"></label>
+          <button id="randomPatternBtn" title="Make a random pattern for the chosen steps and time">🎲 Random</button>
+        </div>
         <label>Steps <input type="number" id="patternStepsCount" min="1" max="16" value="8"></label>
-        <button id="previewPatternBtn">▶ Preview</button>
+        <label>Time <select id="patternMeter" title="Time signature this pattern is made for"></select></label>
         <button id="savePatternBtn" class="primary">Save</button>
       </div>
-      <p class="hint">Click a step to cycle: D (down) → U (up) → X (mute) → – (rest)</p>
+      <p id="patternStepHint" class="hint"></p>
       <div id="patternGrid" class="pattern-grid"></div>
+      <div id="patternNotation" class="pattern-viz-wrap pattern-editor-notation"></div>
     </div>
 
     <div class="modal-section">
       <h3>All patterns</h3>
+      <div class="pattern-filter">
+        <div class="filter-row"><span class="filter-label">Steps</span><div id="patternFilterSteps" class="chip-group"></div></div>
+        <div class="filter-row" title="Steps that play something (not rests)"><span class="filter-label">Strokes</span><div id="patternFilterStrokes" class="chip-group"></div></div>
+        <div class="filter-row"><span class="filter-label">Time</span><div id="patternFilterMeter" class="chip-group"></div></div>
+        <span id="patternFilterCount" class="pattern-filter-count"></span>
+      </div>
       <div id="patternListManage" class="pattern-manage-list"></div>
+    </div>
+    </div>
+    <div class="modal-footer">
+      <span id="patternApplyInfo" class="modal-footer-info"></span>
+      <button id="applyPatternAllBtn" class="primary">Apply to all tacts</button>
     </div>
   </div>
 </div>
@@ -102,6 +156,7 @@
     </div>
 
     <div class="modal-actions">
+      <button id="progPlayBtn" title="Hear the progression with the current instrument">▶ Play</button>
       <button id="progInsertBtn" class="primary">Add Tacts</button>
     </div>
   </div>
@@ -115,6 +170,20 @@
     </div>
     <p class="hint">Pick a tact to link with. Both will share the same chord, strings, time signature and pattern.</p>
     <div id="linkTargetList" class="pattern-manage-list"></div>
+  </div>
+</div>
+
+<div id="dialogModal" class="modal dialog-modal hidden">
+  <div class="modal-box dialog-box" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+    <div class="modal-header">
+      <h2 id="dialogTitle"></h2>
+      <button id="dialogClose" class="icon-btn">✕</button>
+    </div>
+    <p id="dialogText" class="dialog-text"></p>
+    <div class="modal-actions">
+      <button id="dialogCancel">Cancel</button>
+      <button id="dialogOk" class="primary">OK</button>
+    </div>
   </div>
 </div>
 

@@ -7,7 +7,8 @@
 // data object. A "hard copy" clones the data into a brand new dataId.
 
 import { DEFAULT_INSTRUMENT, getInstrument } from './instruments.js';
-import { DEFAULT_PATTERN_NAME } from './patterns.js';
+import { DEFAULT_PATTERN_NAME, defaultPatternForMeter } from './patterns.js';
+import { DEFAULT_METER, parseMeter } from './meter.js';
 
 const STORAGE_KEY = 'strumming-machine-song';
 const DEFAULT_STRINGS = 6;
@@ -20,22 +21,25 @@ function newId(prefix) {
   return `${prefix}-${Date.now().toString(36)}-${idCounter}`;
 }
 
-export function createDefaultTactData(family = 'strum') {
+// New tact data in the given meter (e.g. '3/4'), with a pattern that fits it.
+export function createDefaultTactData(family = 'strum', meter = DEFAULT_METER) {
+  const { num, den } = parseMeter(meter);
   return {
     root: 'C',
     quality: 'maj',
     inversion: 0,
     octave: 3,
     strings: DEFAULT_STRINGS,
-    pattern: DEFAULT_PATTERN_NAME[family] || DEFAULT_PATTERN_NAME.strum,
-    timeSigNum: DEFAULT_TIME_SIG_NUM,
-    timeSigDen: DEFAULT_TIME_SIG_DEN,
+    pattern: defaultPatternForMeter(meter, family) || DEFAULT_PATTERN_NAME[family] || DEFAULT_PATTERN_NAME.strum,
+    timeSigNum: num,
+    timeSigDen: den,
   };
 }
 
 // Backfill fields missing from songs saved by older versions of the app.
 function normalizeSong(song) {
   if (!song.instrument) song.instrument = DEFAULT_INSTRUMENT;
+  if (!song.meter) song.meter = DEFAULT_METER;
   const legacyBeats = song.beatsPerTact;
   delete song.beatsPerTact;
   Object.values(song.tactData).forEach((data) => {
@@ -52,6 +56,7 @@ export function createDefaultSong() {
     title: 'Untitled Song',
     bpm: 100,
     instrument: DEFAULT_INSTRUMENT,
+    meter: DEFAULT_METER,
     tacts: [{ tactId: newId('tact'), dataId }],
     tactData: { [dataId]: createDefaultTactData('strum') },
   };
@@ -60,7 +65,7 @@ export function createDefaultSong() {
 export function addTact(song, afterTactId = null) {
   const family = getInstrument(song.instrument).family;
   const dataId = newId('data');
-  song.tactData[dataId] = createDefaultTactData(family);
+  song.tactData[dataId] = createDefaultTactData(family, song.meter);
   const entry = { tactId: newId('tact'), dataId };
   if (afterTactId == null) {
     song.tacts.push(entry);
@@ -79,6 +84,15 @@ export function duplicateTact(song, tactId) {
   song.tactData[dataId] = { ...song.tactData[source.dataId] };
   const entry = { tactId: newId('tact'), dataId };
   const idx = song.tacts.findIndex((t) => t.tactId === tactId);
+  song.tacts.splice(idx + 1, 0, entry);
+  return entry;
+}
+
+// Soft copy: new tact right after tactId that shares its data (linked).
+export function linkedCopyTact(song, tactId) {
+  const idx = song.tacts.findIndex((t) => t.tactId === tactId);
+  if (idx === -1) return null;
+  const entry = { tactId: newId('tact'), dataId: song.tacts[idx].dataId };
   song.tacts.splice(idx + 1, 0, entry);
   return entry;
 }

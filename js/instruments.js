@@ -10,32 +10,11 @@ export const INSTRUMENTS = {
     key: 'acoustic-guitar',
     label: 'Acoustic Guitar',
     family: 'strum',
-    oscillators: [
-      { type: 'sawtooth', detune: 0, gain: 1 },
-      { type: 'triangle', detune: 6, gain: 0.6 },
-    ],
-    filterType: 'lowpass',
-    filterFreq: 3200,
-    mutedFilterFreq: 1200,
-    filterQ: 0.7,
-    attack: 0.006,
-    peakGain: 0.5,
   },
   'piano': {
     key: 'piano',
     label: 'Piano',
     family: 'keys',
-    oscillators: [
-      { type: 'triangle', detune: 0, gain: 1 },
-      { type: 'sine', detune: 0, gain: 0.5 },
-      { type: 'sine', detune: 1200, gain: 0.15 },
-    ],
-    filterType: 'lowpass',
-    filterFreq: 5200,
-    mutedFilterFreq: 2000,
-    filterQ: 0.4,
-    attack: 0.003,
-    peakGain: 0.45,
   },
 };
 
